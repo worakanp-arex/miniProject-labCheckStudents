@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity Page</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="/stylesheets/activity_style.css">
+  <style>
+    .seat-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seat-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .seat {
+      width: 40px;
+      height: 40px;
+      background-color: #eee;
+      border-radius: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .seat:hover {
+      transform: scale(1.1);
+    }
+
+    .seat.selected {
+      border: 2px solid #000;
+    }
+
+    .seat.question {
+      background-color: #ffc107;
+    }
+
+    .seat.check {
+      background-color: #198754;
+      color: white;
+    }
+
+    .seat.waiting {
+      background-color: #0dcaf0;
+      color: white;
+    }
+
+    .seat.disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+
+
+<script>
+  const selectedSeat = "<%= activityData ?activityData.seat: 0 %>";
+  const serverStudentId = "<%= activityData ? activityData.studentId : '' %>";
+  const serverStudentName = "<%= activityData ? activityData.studentName : '' %>";
+
+  let selectedElement = null;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    selectedElement = document.querySelector('.seat[data-seat="' + selectedSeat + '"]');
+
+    const btnQuestion = document.getElementById("btn-question");
+    const btnCheck = document.getElementById("btn-check");
+    const btnCancel = document.getElementById("btn-cancel");
+
+    btnCancel.style.display = "none";
+
+    btnQuestion?.addEventListener("click", () => updateSeatStatus("question"));
+    btnCheck?.addEventListener("click", () => updateSeatStatus("check"));
+    btnCancel?.addEventListener("click", () => updateSeatStatus("none"));
+  });
+
+  async function updateSeatStatus(status) {
+    if (!selectedSeat || !selectedElement) {
+      alert("ไม่พบที่นั่งของคุณ");
+      return;
+    }
+
+    try {
+      const res = await fetch('/activity/update-seat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          seatNumber: selectedSeat,
+          status: status,
+          studentId: serverStudentId,
+          studentName: serverStudentName
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        selectedElement.className =
+          `seat ${status === "question" ? "question" :
+            status === "check" ? "check" : ""} selected`;
+
+        toggleButtons(status);
+
+        renderQueue();
+      } else {
+        alert(data.message || 'อัปเดตไม่สำเร็จ');
+      }
+    } catch (err) {
+      console.error("updateSeatStatus error:", err);
+      alert('เกิดข้อผิดพลาด: ' + (err.message || err));
+    }
+  }
+
+  function toggleButtons(status) {
+    const btnQuestion = document.getElementById("btn-question");
+    const btnCheck = document.getElementById("btn-check");
+    const btnCancel = document.getElementById("btn-cancel");
+
+    if (status === "question" || status === "check") {
+      btnQuestion.style.display = "none";
+      btnCheck.style.display = "none";
+      btnCancel.style.display = "block";
+    } else {
+      btnQuestion.style.display = "block";
+      btnCheck.style.display = "block";
+      btnCancel.style.display = "none";
+    }
+  }
+
+  function renderQueue() {
+    fetch('/activity')
+      .then(res => res.text())
+      .then(html => {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+        const newQueue = doc.querySelector('#queue-list');
+        if (newQueue) document.querySelector('#queue-list').innerHTML = newQueue.innerHTML;
+      })
+      .catch(err => console.error('renderQueue error:', err));
+  }
+</script>
+
+
+<body class="bg-light">
+
+  <div class="container py-4">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div class="d-flex align-items-center">
+        <img src="/images/ngamnij.png" alt="Profile" class="rounded-circle me-3" width="60" height="60">
+        <div>
+          <h5 class="mb-0 fw-bold">
+            <%= studentName %>
+          </h5>
+          <small class="text-muted">
+            <%= activityData ? activityData.studentId : '' %>
+          </small>
+        </div>
+        <div>
+          <a href="/activity/logout" class="btn btn-outline-danger fw-semibold">
+            ออกจากระบบ
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-8 mb-3">
+        <div class="card shadow-sm border-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-between mb-3">
+              <span class="fw-semibold">ผังที่นั่ง</span>
+            </div>
+            <div class="text-center mb-3">
+              <button class="btn btn-light btn-sm px-4">โต๊ะอาจารย์หน้าห้อง</button>
+            </div>
+
+            <div class="Grid mb-4">
+              <div class="seat-grid">
+                <% const seatMap={}; seats.forEach(function(seat) { seatMap[seat.s_number]=seat.activity_status; });
+                  const mySeat=activityData ? activityData.seat : 0; const rows=3; const cols=10; for (let row=0; row <
+                  rows; row++) { %>
+                  <div class="seat-row">
+                    <% for (let col=1; col <=cols; col++) { const seatNumber=(row * cols) + col; const
+                      activity=seatMap[seatNumber] || "none" ; let seatClass="seat" ; if (activity==="question" )
+                      seatClass="seat question" ; else if (activity==="check" ) seatClass="seat check" ; else if
+                      (activity==="waiting" ) seatClass="seat waiting" ; if (seatNumber===mySeat) seatClass
+                      +=" selected" ; else seatClass +=" disabled" ; %>
+                      <div class="<%= seatClass %>" data-seat="<%= seatNumber %>">
+                        <%= seatNumber %>
+                      </div>
+                      <% } %>
+                  </div>
+                  <% } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 text-center mb-3">
+          <p>ที่นั่งของคุณ: <%= activityData ? activityData.seat : '' %>
+          </p>
+              <button 
+            class="btn btn-outline-primary fw-semibold w-100" 
+            onclick="window.location.href='/activity/score/me'">
+            📊 ตรวจสอบคะแนนของฉัน
+        </button>
+        </div>
+
+        <div class="card shadow-sm border-0 text-center">
+          <div class="card-body">
+            <h6 class="fw-semibold mb-3">คิวดำเนินการ</h6>
+            <div id="queue-list">
+              <% seats.filter(s=> s.activity_status && s.activity_status !== "none")
+              .sort((a, b) => b.timestamp - a.timestamp)
+                .forEach(function(s) {
+                var badgeClass = (s.activity_status === "question") ? "bg-warning" :
+                (s.activity_status === "check") ? "bg-success text-white" : "bg-info text-white";
+                var statusLabel = (s.activity_status === "question") ? "รอสอบถาม" :
+                (s.activity_status === "check") ? "รอตรวจ" : "รอกำลังดำเนินการ"; %>
+                <div class="p-2 mb-2 rounded <%= badgeClass %>">
+                  ที่นั่ง <%= s.s_number %> | <%= statusLabel %>
+                </div>
+                <% }); %>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 text-center mb-3">
+        </div>
+
+        <div class="card shadow-sm border-0 text-center">
+          <div class="card-body">
+
+            <button class="btn btn-warning w-100 mb-2 fw-semibold" id="btn-question">สอบถาม</button>
+            <button class="btn btn-success w-100 mb-2 fw-semibold" id="btn-check">ตรวจ</button>
+            <button class="btn btn-danger w-100 fw-semibold" id="btn-cancel">ยกเลิก</button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+
+</html>

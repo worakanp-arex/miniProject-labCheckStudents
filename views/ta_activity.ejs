@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TA Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="/stylesheets/activity_style.css">
+    <style>
+        .seat {
+            width: 40px;
+            height: 40px;
+            background-color: #eee;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .seat:hover {
+            transform: scale(1.1);
+        }
+
+        .seat.question {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .seat.check {
+            background-color: #198754;
+            color: white;
+        }
+
+        .seat.waiting {
+            background-color: #0dcaf0;
+            color: white;
+        }
+
+        .queue-item {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .queue-item:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .ta-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <div class="container py-4">
+        <div class="ta-header">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <img src="/images/ngamnij.png" alt="TA Profile" class="rounded-circle me-3" width="60" height="60">
+                    <div>
+                        <h4 class="mb-0 fw-bold">TA Dashboard</h4>
+                        <small class="opacity-75">ระบบจัดการกิจกรรมห้องเรียน</small>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-light fw-semibold" onclick="location.reload()">
+                        🔄 รีเฟรช
+                    </button>
+                    <button class="btn btn-light fw-semibold" onclick="window.location.href='/lab/lab_list'">
+                        รายการ Lab ทั้งหมด
+                    </button>
+                    <button class="btn btn-light fw-semibold" onclick="window.location.href='/lab/create'">
+                        Add Lab
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="fw-semibold">ผังที่นั่ง</span>
+                            <small class="text-muted">
+                                🟡 สอบถาม | 🟢 ตรวจ
+                            </small>
+                        </div>
+
+                        <div class="text-center mb-3">
+                            <button class="btn btn-light btn-sm px-4">โต๊ะอาจารย์หน้าห้อง</button>
+                        </div>
+
+                        <div class="Grid mb-4">
+                            <div class="seat-grid">
+                                <% const seatMap={}; seats.forEach(function(seat) {
+                                    seatMap[seat.s_number]=seat.activity_status; }); const rows=3; const cols=10; for
+                                    (let row=0; row < rows; row++) { %>
+                                    <div class="seat-row">
+                                        <% for (let col=1; col <=cols; col++) { const seatNumber=(row * cols) + col;
+                                            const activity=seatMap[seatNumber] || "none" ; let seatClass="seat" ; if
+                                            (activity==="question" ) seatClass="seat question" ; else if
+                                            (activity==="check" ) seatClass="seat check" ; else if (activity==="waiting"
+                                            ) seatClass="seat waiting" ; %>
+                                            <div class="<%= seatClass %>" data-seat="<%= seatNumber %>">
+                                                <%= seatNumber %>
+                                            </div>
+                                            <% } %>
+                                    </div>
+                                    <% } %>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 text-center mb-3">
+                    <div class="card-body">
+                        <h6 class="fw-semibold mb-2">สถิติปัจจุบัน</h6>
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="text-warning fw-bold">
+                                    <%= seats.filter(s=> s.activity_status === 'question').length %>
+                                </div>
+                                <small class="text-muted">สอบถาม</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-success fw-bold">
+                                    <%= seats.filter(s=> s.activity_status === 'check').length %>
+                                </div>
+                                <small class="text-muted">ตรวจ</small>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-info fw-bold">
+                                    <%= seats.filter(s=> s.activity_status === 'waiting').length %>
+                                </div>
+                                <small class="text-muted">รอดำเนินการ</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Queue List -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="fw-semibold mb-3">คิวดำเนินการ</h6>
+
+                        <% const queueItems=seats.filter(s=> s.activity_status && s.activity_status !== "none")
+                            .sort((a, b) => a.timestamp - b.timestamp);
+
+                            if (queueItems.length === 0) { %>
+                            <div class="text-center text-muted py-4">
+                                <div class="mb-2">📋</div>
+                                <small>ไม่มีคิวรอดำเนินการ</small>
+                            </div>
+                            <% } else { queueItems.forEach(function(s) { let badgeClass, statusIcon, statusLabel; if
+                                (s.activity_status==="question" ) { badgeClass="bg-warning text-dark" ; statusIcon="" ;
+                                statusLabel="รอสอบถาม" ; } else if (s.activity_status==="check" ) {
+                                badgeClass="bg-success text-white" ; statusIcon="✅" ; statusLabel="รอตรวจ" ; } else if
+                                (s.activity_status==="waiting" ) { badgeClass="bg-info text-white" ; statusIcon="⏳" ;
+                                statusLabel="กำลังดำเนินการ" ; } %>
+                                <div class="queue-item">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="d-flex align-items-center">
+                                            <span class="status-badge <%= badgeClass %>">
+                                                <%= statusIcon %> ที่นั่ง <%= s.s_number %>
+                                            </span>
+                                        </div>
+                                        <% if(s.activity_status==="question" ){ %>
+                                            <button class="btn btn-sm btn-outline-warning fw-semibold"
+                                                onclick="markDone(<%= s.s_number %>)" style="font-size: 0.8rem;">
+                                                ✓ เสร็จสิ้น
+                                            </button>
+                                            <% } else if(s.activity_status==='check' ){ %>
+                                                <div class="d-flex gap-2">
+                                                    <!-- dropdown เลือก lab -->
+                                                    <select id="labSelect-<%= s.student_id %>"
+                                                        class="form-select form-select-sm" style="width: 120px;">
+                                                        <option value="">เลือก Lab</option>
+                                                        <% labs.forEach(function(lab) { %>
+                                                            <option value="<%= lab._id %>">
+                                                                Lab <%= lab.labNumber %>
+                                                            </option>
+                                                            <% }) %>
+                                                    </select>
+
+                                                    <!-- ปุ่มตรวจ -->
+                                                    <button class="btn btn-sm btn-outline-success fw-semibold" onclick="
+        const labId = document.getElementById('labSelect-<%= s.student_id %>').value;
+        if (!labId) return alert('กรุณาเลือก Lab ก่อนตรวจ');
+        openScoreModal('<%= s.student_id %>', labId,'<%= s.s_number %>');
+      " style="font-size: 0.8rem;">
+                                                        ✓ ตรวจ
+                                                    </button>
+                                                </div>
+
+                                                <% } %>
+
+                                    </div>
+                                    <div class="text-muted small">
+                                        <%= statusLabel %>
+                                            <% if (s.timestamp) { %>
+                                                • <%= new Date(s.timestamp).toLocaleTimeString('th-TH') %>
+                                                    <% } %>
+                                    </div>
+                                </div>
+                                <% }); } %>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="fw-semibold mb-3">การกระทำเพิ่มเติม</h6>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-primary btn-sm" onclick="clearAllQueue()">
+                                🗑️ ล้างคิวทั้งหมด
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" onclick="location.reload()">
+                                🔄 รีเฟรชข้อมูล
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        async function markDone(seatNumber) {
+            if (!confirm("ยืนยันว่าดำเนินการเสร็จสิ้นแล้ว?")) return;
+
+            try {
+                const res = await fetch("/ta/done", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ seatNumber })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || "เกิดข้อผิดพลาด");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+            }
+        }
+
+        async function openScoreModal(studentId, labId ,seatNumber) {
+            const res = await fetch(`/lab/score/${studentId}/${labId}`);
+            const data = await res.json();
+
+            let html = `<table class="table">
+                <thead><tr><th>ข้อ</th><th>คะแนน</th></tr></thead>
+                <tbody>`;
+
+            data.sublabs.forEach(sl => {
+                html += `<tr>
+               <td>${sl.subLab_name}</td>
+               <td><input type="number" min="0" max="10" class="form-control score-input" 
+                          data-sublab="${sl._id}" value="${sl.score || ''}"></td>
+             </tr>`;
+            });
+
+            html += `</tbody></table>
+           <button class="btn btn-success" onclick="saveScore('${studentId}', '${labId}', '${seatNumber}')">
+             บันทึกคะแนน
+           </button>`;
+
+            document.getElementById("scoreModalContent").innerHTML = html;
+            new bootstrap.Modal(document.getElementById("scoreModal")).show();
+        }
+
+        async function saveScore(studentId, labId, seatNumber) {
+    const scores = Array.from(document.querySelectorAll(".score-input")).map(input => ({
+        sublabId: input.dataset.sublab,
+        score: parseFloat(input.value) || 0,
+        feedback: input.dataset.feedback || ""  
+    }));
+
+    const payload = { studentId, labId, scores };
+
+    try {
+        const res = await fetch("/lab/save-score", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        if (data.success) {
+            alert("บันทึกคะแนนเรียบร้อยแล้ว ");
+            bootstrap.Modal.getInstance(document.getElementById("scoreModal")).hide();
+
+          
+            if (seatNumber) {
+                const res2 = await fetch("/ta/done", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ seatNumber })
+                });
+
+                const data2 = await res2.json();
+                if (data2.success) {
+                    location.reload();
+                } else {
+                    alert(data2.message || "เกิดข้อผิดพลาด");
+                }
+            }
+
+        } else {
+            alert(data.message || "เกิดข้อผิดพลาดในการบันทึกคะแนน");
+        }
+    } catch (error) {
+        console.error(error);
+        alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+    }
+}
+
+        async function clearAllQueue() {
+            if (!confirm("ยืนยันการล้างคิวทั้งหมด?")) return;
+
+            try {
+                const res = await fetch("/ta/clear-all", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" }
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || "เกิดข้อผิดพลาดในการล้างคิว");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("เกิดข้อผิดพลาดในการเชื่อมต่อ");
+            }
+        }
+
+        setInterval(() => {
+            location.reload();
+        }, 10000);
+
+
+    </script>
+
+    <div class="modal fade" id="scoreModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">ให้คะแนน Lab</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="scoreModalContent">
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

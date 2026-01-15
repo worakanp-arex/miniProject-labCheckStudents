@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        <%= title %>
+    </title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="/stylesheets/activity_style.css">
+    <link rel="stylesheet" href="/stylesheets/lab_style.css">
+</head>
+
+<body class="bg-light">
+    <div class="container py-4">
+        <div class="create-lab-container">
+            <div class="lab-list-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <img src="/images/ngamnij.png" alt="Profile" class="rounded-circle me-3" width="60" height="60">
+                        <div>
+                            <h2 class="mb-0 fw-bold">
+                                <%= title %>
+                            </h2>
+                            <p class="mb-0 opacity-75">กำหนดข้อและคะแนนของ Lab</p>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="/ta" class="btn btn-light fw-semibold">
+                            ← กลับรายการ Lab
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+            <form id="labForm">
+                <div class="form-section">
+                    <h5 class="form-section-title">ข้อมูลพื้นฐาน</h5>
+
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="mb-3">
+                                <label for="labNumber" class="form-label">แลปที่ </label>
+                                <input type="number" class="form-control" id="labNumber" name="labNumber" min="1"
+                                    max="20" value="<%= labs ? labs.labNumber : '' %>" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="title" class="form-label">ชื่อ Lab *</label>
+                                <input type="text" class="form-control" id="title" name="title"
+                                    value="<%= labs ? labs.title : '' %>" placeholder="เช่น การใช้งาน HTML และ CSS"
+                                    required>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="form-section">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="form-section-title mb-0">📝 รายการข้อ</h5>
+                        <button type="button" class="btn add-problem-btn" onclick="addProblem()">
+                            ➕ เพิ่มข้อ
+                        </button>
+                    </div>
+
+                    <div id="problemsContainer">
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">คะแนนรวม: <span id="totalScore" class="fw-bold">0</span> คะแนน</small>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="button" class="btn btn-outline-secondary me-2" onclick="resetForm()">
+                        🔄 รีเซ็ต
+                    </button>
+                    <button type="submit" class="btn btn-add-lab">
+                        💾 <%= labs ? 'บันทึกการแก้ไข' : 'สร้าง Lab' %>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script>
+        let problemCount = 0;
+
+        function addProblem(title = '', description = '', maxScore = '') {
+            problemCount++;
+            const problemsContainer = document.getElementById('problemsContainer');
+
+            const problemDiv = document.createElement('div');
+            problemDiv.className = 'problem-form-item';
+            problemDiv.id = `problem-${problemCount}`;
+
+            problemDiv.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0 fw-bold">ข้อ ${problemCount}</h6>
+                    <button type="button" class="btn remove-problem-btn btn-sm" onclick="removeProblem(${problemCount})">
+                        🗑️ ลบข้อนี้
+                    </button>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label">ชื่อข้อ *</label>
+                            <input type="text" class="form-control problem-title" name="problems[${problemCount - 1}][title]" 
+                                   value="${title}" placeholder="เช่น สร้างหน้า HTML พื้นฐาน" required>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="mb-3">
+                            <label class="form-label">คะแนนเต็ม *</label>
+                            <input type="number" class="form-control problem-score" name="problems[${problemCount - 1}][maxScore]" 
+                                   value="${maxScore}" min="0.5" step="0.5" placeholder="10" onchange="updateTotalScore()" required>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            problemsContainer.appendChild(problemDiv);
+            updateProblemNumbers();
+            updateTotalScore();
+        }
+
+        function removeProblem(id) {
+            const problemDiv = document.getElementById(`problem-${id}`);
+            if (problemDiv && confirm('ยืนยันการลบข้อนี้?')) {
+                problemDiv.remove();
+                updateProblemNumbers();
+                updateTotalScore();
+            }
+        }
+
+        function updateProblemNumbers() {
+            const problemDivs = document.querySelectorAll('.problem-form-item');
+            problemDivs.forEach((div, index) => {
+                const header = div.querySelector('h6');
+                if (header) {
+                    header.textContent = `ข้อ ${index + 1}`;
+                }
+
+                const inputs = div.querySelectorAll('input, textarea');
+                inputs.forEach(input => {
+                    const name = input.getAttribute('name');
+                    if (name && name.includes('problems[')) {
+                        const newName = name.replace(/problems\[\d+\]/, `problems[${index}]`);
+                        input.setAttribute('name', newName);
+                    }
+                });
+            });
+        }
+
+        function updateTotalScore() {
+            const scoreInputs = document.querySelectorAll('.problem-score');
+            let total = 0;
+
+            scoreInputs.forEach(input => {
+                const score = parseFloat(input.value) || 0;
+                total += score;
+            });
+
+            document.getElementById('totalScore').textContent = total;
+        }
+
+        function resetForm() {
+            if (confirm('ยืนยันการรีเซ็ตฟอร์ม? ข้อมูลทั้งหมดจะหายไป')) {
+                document.getElementById('labForm').reset();
+                document.getElementById('problemsContainer').innerHTML = '';
+                problemCount = 0;
+                updateTotalScore();
+
+                addProblem();
+            }
+        }
+
+        document.getElementById('labForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const problemTitles = document.querySelectorAll('.problem-title');
+            if (problemTitles.length === 0) {
+                alert('กรุณาเพิ่มอย่างน้อย 1 ข้อ');
+                return;
+            }
+
+            let isValid = true;
+            problemTitles.forEach((titleInput, index) => {
+                const scoreInput = document.querySelectorAll('.problem-score')[index];
+                if (!titleInput.value.trim() || !scoreInput.value || parseFloat(scoreInput.value) <= 0) {
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                alert('กรุณากรอกชื่อข้อและคะแนนให้ครบทุกข้อ');
+                return;
+            }
+
+            const formData = new FormData(this);
+            const labData = {};
+
+            labData.labNumber = formData.get('labNumber');
+            labData.title = formData.get('title');
+            labData.description = formData.get('description');
+            labData.week = formData.get('week');
+
+            labData.problems = [];
+            for (let i = 0; i < problemTitles.length; i++) {
+                const problem = {
+                    title: formData.get(`problems[${i}][title]`),
+                    description: formData.get(`problems[${i}][description]`),
+                    maxScore: formData.get(`problems[${i}][maxScore]`)
+                };
+
+                if (problem.title && problem.maxScore) {
+                    labData.problems.push(problem);
+                }
+            }
+
+            try {
+                const isEdit = "<%= labs ? 'true' : 'false' %>";
+                const url = isEdit === 'true' ? "/lab/edit/<%= labs ? labs._id : '' %>" : "/lab/create";
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(labData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    window.location.href = '/lab';
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('เกิดข้อผิดพลาดในการเชื่อมต่อ');
+            }
+        });
+
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            <% if (labs && sublabs && sublabs.length > 0) { %>
+                const sublabsData = <% - JSON.stringify(sublabs) %>;
+                sublabsData.forEach(function (sublab) {
+                    addProblem(sublab.title || '', sublab.description || '', sublab.maxScore || '');
+                });
+            <% } else { %>
+                addProblem();
+            <% } %>
+        });
+    </script>
+
+</body>
+
+</html>

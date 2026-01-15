@@ -1,0 +1,201 @@
+body {
+      background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .check-container {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      padding: 40px;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .title {
+      font-size: 28px;
+      font-weight: bold;
+      color: #424242;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #757575;
+      margin-bottom: 40px;
+      font-size: 16px;
+    }
+
+    .seat-display {
+      position: relative;
+      font-size: 56px;
+      font-weight: 500;
+      color: white;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 40px;
+      background: linear-gradient(135deg, #bdffb9 0%, #72ff79 50%, #38eb41 100%);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 20px 40px rgba(129, 199, 132, 0.3),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .seat-display::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 60%);
+      border-radius: 24px;
+    }
+
+    .seat-display::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, 
+        transparent 30%, 
+        rgba(255, 255, 255, 0.1) 50%, 
+        transparent 70%
+      );
+      border-radius: 24px;
+    }
+
+    .seat-number-display {
+      font-size: 84px;
+      font-weight: 900;
+      color: white;
+      text-shadow: 
+        0 4px 8px rgba(0, 0, 0, 0.3),
+        0 2px 4px rgba(0, 0, 0, 0.2);
+      z-index: 2;
+      position: relative;
+      letter-spacing: -2px;
+      line-height: 0.9;
+    }
+
+    .seat-info {
+      margin-bottom: 40px;
+    }
+
+    .seat-number {
+      font-size: 24px;
+      font-weight: bold;
+      color: #424242;
+      margin-bottom: 5px;
+    }
+
+    .seat-time {
+      color: #757575;
+      font-size: 16px;
+    }
+
+    .student-input {
+      background: #f5f5f5;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 16px;
+      width: 100%;
+      margin-bottom: 24px;
+      color: #424242;
+    }
+
+    .student-input:focus {
+      outline: none;
+      background: #eeeeee;
+      box-shadow: 0 0 0 3px rgba(181, 155, 217, 0.2);
+    }
+
+    .student-input::placeholder {
+      color: #bdbdbd;
+    }
+
+    .check-btn {
+      background: #B19CD9;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 16px 48px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .check-btn:hover {
+      background: #A085D1;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(177, 156, 217, 0.4);
+    }
+
+    .error-alert {
+      background: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .cancel-btn {
+      background: none;
+      border: none;
+      color: #757575;
+      margin-top: 16px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .cancel-btn:hover {
+      color: #424242;
+    }
+
+    /* Animation for seat display */
+    @keyframes fadeInScale {
+      0% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .seat-display {
+      animation: fadeInScale 0.6s ease-out;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .seat-display {
+        width: 150px;
+        height: 150px;
+      }
+      
+      .seat-number-display {
+        font-size: 64px;
+      }
+      
+      .check-container {
+        margin: 20px;
+        padding: 30px;
+      }
+    }

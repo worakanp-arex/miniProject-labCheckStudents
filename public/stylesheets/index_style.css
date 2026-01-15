@@ -1,0 +1,159 @@
+            body {
+            background: linear-gradient(to top right, #f0f0f0, #e0dfff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+    .btn-custom-purple {
+      background-color: #B19CD9;
+      border-color: #B19CD9;
+      color: white;
+    }
+    .btn-custom-purple:hover {
+      background-color: #A085D1;
+      border-color: #A085D1;
+      color: white;
+    }
+    .btn-custom-purple:focus {
+      background-color: #A085D1;
+      border-color: #A085D1;
+      color: white;
+      box-shadow: 0 0 0 0.2rem rgba(177, 156, 217, 0.5);
+    }
+
+     .btn-custom-purple {
+      background-color: #B19CD9;
+      border-color: #B19CD9;
+      color: white;
+    }
+    .btn-custom-purple:hover {
+      background-color: #A085D1;
+      border-color: #A085D1;
+      color: white;
+    }
+    .btn-custom-purple:focus {
+      background-color: #A085D1;
+      border-color: #A085D1;
+      color: white;
+      box-shadow: 0 0 0 0.2rem rgba(177, 156, 217, 0.5);
+    }
+
+    /* Toggle Switch Styles */
+        .btn-custom-purple {
+      background-color: #B19CD9;
+      border-color: #B19CD9;
+      color: white;
+    }
+    .btn-custom-purple:hover {
+      background-color: #A085D1;
+      border-color: #A085D1;
+      color: white;
+    }
+    .btn-custom-purple:focus {
+      background-color: #A085D1;
+      border-color: #A085D1;
+      color: white;
+      box-shadow: 0 0 0 0.2rem rgba(177, 156, 217, 0.5);
+    }
+
+    /* Toggle Switch Styles */
+    .toggle-container {
+      background-color: #e9ecef;
+      border-radius: 50px;
+      padding: 8px;
+      display: inline-flex;
+      position: relative;
+      width: 280px;
+      height: 60px;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .toggle-option {
+      flex: 1;
+      text-align: center;
+      padding: 12px 20px;
+      border-radius: 50px;
+      background: transparent;
+      border: none;
+      color: #6c757d;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+      font-size: 16px;
+      margin: 0 4px;
+    }
+    
+    .toggle-option.active {
+      background-color: white;
+      color: #495057;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      font-weight: 600;
+    }
+    
+    .toggle-option:hover:not(.active) {
+      color: #495057;
+      background-color: rgba(255,255,255,0.5);
+    }
+
+    .toggle-option:focus {
+      outline: none;
+    }
+
+    /* Seat Grid Styles */
+.seat-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.seat-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.seat {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 14px;
+}
+
+.seat.available {
+  background-color: #38eb41;
+  color: white;
+  border: 2px solid #38eb41;
+}
+
+.seat.occupied {
+  background-color: #f8f9fa;
+  color: #6c757d;
+  cursor: not-allowed;
+  border: 2px solid #dee2e6;
+}
+
+.seat.available:hover {
+  background-color: #e9ecef;
+  border-color: #adb5bd;
+}
+
+/* เพิ่มสำหรับสถานะ selected */
+.seat.selected {
+    background-color: #6096f4 !important; /* สีเหลือง */
+    border: 3px solid #ffffff !important;
+    color: #000 !important;
+    font-weight: bold;
+    transform: scale(1.05); /* ขยายขนาดเล็กน้อย */
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+}
